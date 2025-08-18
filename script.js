@@ -734,7 +734,7 @@ async function saveEmissionData(travel, electricity, food, total) {
   }
 }
 
-function generateTips() {
+function generateTips(buttonEl) {
   const tipsList = document.getElementById('tipsList');
   if (!tipsList) return;
   
@@ -749,17 +749,21 @@ function generateTips() {
     'Use cold water for washing clothes when possible'
   ];
   
-  // Show loading state
-  const tipsBtn = document.getElementById('btn-tips');
-  tipsBtn.classList.add('loading');
-  tipsBtn.disabled = true;
+  // Optional loading state (works for both calculate and profile pages)
+  const tipsBtn = buttonEl || document.getElementById('btn-tips');
+  if (tipsBtn) {
+    tipsBtn.classList.add('loading');
+    tipsBtn.disabled = true;
+  }
   
   setTimeout(() => {
     const randomTips = tips.sort(() => 0.5 - Math.random()).slice(0, 4);
     tipsList.innerHTML = randomTips.map(tip => `<li>${tip}</li>`).join('');
     
-    tipsBtn.classList.remove('loading');
-    tipsBtn.disabled = false;
+    if (tipsBtn) {
+      tipsBtn.classList.remove('loading');
+      tipsBtn.disabled = false;
+    }
     
     showToast('Tips generated!', 'success');
   }, 800);
@@ -816,7 +820,8 @@ async function initializeProfilePage() {
 async function loadUserProfile() {
   const userEmailElement = document.getElementById('userEmail');
   if (userEmailElement && currentUser) {
-    userEmailElement.textContent = currentUser.email || 'User';
+    const username = currentUser.user_metadata?.username || currentUser.user_metadata?.name;
+    userEmailElement.textContent = username || currentUser.email || 'User';
   }
 }
 
@@ -1009,7 +1014,8 @@ function updateAccountUI() {
       accountDetails.classList.remove('hidden');
     }
     if (userEmailElement) {
-      userEmailElement.textContent = currentUser.email || 'User';
+      const username = currentUser.user_metadata?.username || currentUser.user_metadata?.name;
+      userEmailElement.textContent = username || currentUser.email || 'User';
     }
     // Load user settings
     loadUserSettings();
@@ -1984,62 +1990,176 @@ async function generateCertificate() {
     }
     
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    // Ensure consistent font and spacing (avoid emoji/subscript rendering issues)
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pageW = 297, pageH = 210;
+
+    // Helper: try to load a background template as DataURL
+    async function tryLoadTemplate() {
+      try {
+        const res = await fetch('assets/certificate_template.png', { cache: 'no-cache' });
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      } catch { return null; }
+    }
+
+    // Normalize the display name
+    const username = currentUser?.user_metadata?.username || currentUser?.email || 'Environmental Champion';
+
+    // Base font setup
     doc.setFont('helvetica', 'normal');
     if (typeof doc.setCharSpace === 'function') { doc.setCharSpace(0); }
-    
-    // Add some styling
-    doc.setFillColor(240, 248, 255);
-    doc.rect(0, 0, 210, 297, 'F');
-    
-    // Header
-    doc.setTextColor(41, 128, 185);
-    doc.setFontSize(28);
-    doc.text('Carbon Footprint Certificate', 105, 40, { align: 'center' });
-    
-    // Decorative line
-    doc.setDrawColor(41, 128, 185);
-    doc.setLineWidth(2);
-    doc.line(20, 50, 190, 50);
-    
-    // Main content
-    doc.setTextColor(0, 0, 0);
-    doc.setFontSize(16);
-    doc.text('This certificate is proudly presented to:', 105, 80, { align: 'center' });
-    
-    // User name (larger, bold-like effect)
-    doc.setFontSize(24);
-    const username = currentUser?.user_metadata?.username || currentUser?.email || 'Environmental Champion';
-    doc.text(username, 105, 100, { align: 'center' });
-    
-    // Achievement text
-    doc.setFontSize(14);
-    doc.text('for actively participating in carbon footprint tracking', 105, 120, { align: 'center' });
-    doc.text('and making a positive impact on our environment.', 105, 135, { align: 'center' });
-    
-    // Stats (if available)
-    if (totalEntries > 0) {
-      doc.setFontSize(12);
-      doc.text(`Total tracking entries: ${totalEntries}`, 105, 155, { align: 'center' });
-      doc.text(`Total CO2 tracked: ${totalEmissions.toFixed(2)} kg`, 105, 170, { align: 'center' });
+
+    // Try to place the template image; fallback to a clean, designed layout
+    const templateDataUrl = await tryLoadTemplate();
+    let usedTemplate = false;
+    if (templateDataUrl) {
+      try {
+        // Use the image in grayscale-style overlay for a neutral feel
+        doc.addImage(templateDataUrl, 'PNG', 0, 0, pageW, pageH);
+        usedTemplate = true;
+      } catch {}
     }
-    
-    // Footer
-    doc.setFontSize(10);
-    doc.text(`Certificate generated on: ${new Date().toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    })}`, 105, 200, { align: 'center' });
-    
-    doc.text('Carbon Tracker App - Making Sustainability Simple', 105, 215, { align: 'center' });
-    
-    // Decorative footer line
-    doc.setDrawColor(41, 128, 185);
-    doc.setLineWidth(1);
-    doc.line(30, 225, 180, 225);
-    
+
+    // Function to fit large name width nicely
+    function drawFittedName(text, y, maxWidth) {
+      const initial = usedTemplate ? 40 : 34;
+      let size = initial;
+      doc.setFont('times', 'italic');
+      doc.setTextColor(30, 30, 30); // neutral dark gray
+      while (size > 18) {
+        doc.setFontSize(size);
+        const w = doc.getTextWidth(text);
+        if (w <= maxWidth) break;
+        size -= 1.2;
+      }
+      doc.text(text, pageW / 2, y, { align: 'center' });
+      // restore defaults after drawing name
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(20, 20, 20);
+    }
+
+    // Draw a subtle nature background (light leaves) without strong colors
+    function drawNatureBackground() {
+      // Very light neutral greens/greys to keep it minimal
+      const leafFill = [232, 238, 234]; // #E8EEEA
+      const leafStroke = [210, 218, 214];
+      const dot = [200, 206, 202];
+
+      // Right-side cascading leaves
+      doc.setDrawColor(...leafStroke);
+      doc.setFillColor(...leafFill);
+      const rightLeaves = [
+        { x: pageW - 36, y: 26, rx: 18, ry: 8 },
+        { x: pageW - 24, y: 46, rx: 14, ry: 6 },
+        { x: pageW - 42, y: 62, rx: 16, ry: 7 },
+        { x: pageW - 22, y: 76, rx: 12, ry: 5 },
+        { x: pageW - 40, y: 92, rx: 15, ry: 6 },
+        { x: pageW - 28, y: 112, rx: 13, ry: 5 },
+        { x: pageW - 44, y: 128, rx: 17, ry: 7 },
+        { x: pageW - 30, y: 148, rx: 14, ry: 6 },
+        { x: pageW - 48, y: 166, rx: 18, ry: 8 }
+      ];
+      rightLeaves.forEach(l => doc.ellipse(l.x, l.y, l.rx, l.ry, 'FD'));
+
+      // Left-bottom cluster
+      const leftLeaves = [
+        { x: 36, y: pageH - 48, rx: 16, ry: 7 },
+        { x: 52, y: pageH - 36, rx: 14, ry: 6 },
+        { x: 70, y: pageH - 28, rx: 18, ry: 8 },
+        { x: 54, y: pageH - 18, rx: 12, ry: 5 }
+      ];
+      leftLeaves.forEach(l => doc.ellipse(l.x, l.y, l.rx, l.ry, 'FD'));
+
+      // Light dotted vine line to add organic feel
+      doc.setDrawColor(...dot);
+      doc.setLineWidth(0.3);
+      const vine = [
+        [pageW - 56, 14], [pageW - 52, 24], [pageW - 60, 40], [pageW - 50, 58],
+        [pageW - 64, 78], [pageW - 52, 96], [pageW - 66, 118], [pageW - 54, 138]
+      ];
+      for (let i = 1; i < vine.length; i++) {
+        const [x1, y1] = vine[i - 1];
+        const [x2, y2] = vine[i];
+        doc.line(x1, y1, x2, y2);
+      }
+
+      // Soft corner watermark circle
+      doc.setDrawColor(...leafStroke);
+      doc.setFillColor(238, 242, 240);
+      doc.circle(pageW - 18, pageH - 18, 10, 'FD');
+    }
+
+    if (usedTemplate) {
+      // Only overlay the variable pieces to match the provided design
+      doc.setTextColor(60, 60, 60);
+      doc.setFontSize(12);
+      doc.text('this certificate is presented to', pageW / 2, 58, { align: 'center' });
+
+      drawFittedName(username, 88, 200);
+
+      // Optional subtitle line
+      doc.setFontSize(11);
+      doc.setTextColor(90, 90, 90);
+      doc.text('for outstanding participation in sustainable practices', pageW / 2, 106, { align: 'center' });
+
+      // Removed signature area for a minimal look
+
+    } else {
+      // Elegant fallback layout (no template available)
+      // Soft background
+      doc.setFillColor(247, 249, 252);
+      doc.rect(0, 0, pageW, pageH, 'F');
+
+      // Add subtle nature ornaments
+      drawNatureBackground();
+
+      // Header
+      doc.setTextColor(30, 30, 30);
+      doc.setFontSize(34);
+      doc.setFont('helvetica', 'bold');
+      doc.text('CERTIFICATE', pageW / 2, 30, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(16);
+      doc.text('OF APPRECIATION', pageW / 2, 40, { align: 'center' });
+
+      // Thin divider
+      doc.setDrawColor(180, 180, 180);
+      doc.setLineWidth(0.6);
+      doc.line(30, 48, pageW - 30, 48);
+
+      // Presented to
+      doc.setTextColor(80, 80, 80);
+      doc.setFontSize(12);
+      doc.text('this certificate is presented to', pageW / 2, 62, { align: 'center' });
+
+      // Name
+      drawFittedName(username, 90, 220);
+
+      // Body text
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(70, 70, 70);
+      doc.setFontSize(12);
+      doc.text('for actively participating in carbon footprint tracking', pageW / 2, 108, { align: 'center' });
+      doc.text('and making a positive impact on our environment.', pageW / 2, 118, { align: 'center' });
+
+      // Stats (if available)
+      if (totalEntries > 0) {
+        doc.setFontSize(11);
+        doc.text(`Total tracking entries: ${totalEntries}  •  Total CO2 tracked: ${totalEmissions.toFixed(2)} kg`, pageW / 2, 132, { align: 'center' });
+      }
+
+      // Minimal footer (no signature)
+      doc.setTextColor(120, 120, 120);
+      doc.setFontSize(9);
+      doc.text(`Generated on ${new Date().toLocaleDateString('en-US')}`, pageW / 2, 196, { align: 'center' });
+    }
+
     // Save the PDF
     doc.save(`carbon-certificate-${username.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf`);
     showToast('Certificate downloaded successfully!', 'success');
@@ -2100,7 +2220,7 @@ async function loadLeaderboard() {
   console.log('Leaderboard data:', leaderboardData); // Debug log
   
   tbody.innerHTML = leaderboardData.map((row, index) => `
-    <tr ${row.user_id === currentUser?.id ? 'style="background-color: var(--primary-50, #f0f9ff); font-weight: bold;"' : ''}>
+    <tr ${row.user_id === currentUser?.id ? 'class="me-row"' : ''}>
       <td><strong>${index + 1}</strong></td>
       <td>${row.username}</td>
       <td>${row.total_co2.toFixed(1)}</td>
