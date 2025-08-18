@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Carbon Footprint Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+
+    <div class="header-inner" role="navigation" aria-label="Primary">
+      <a href="index.html" class="brand"><div class="logo" aria-hidden="true"></div> Carbon Tracker</a>
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <nav class="primary-nav" id="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community">Community</a>
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="login.html" id="nav-login">Login</a>
+        <a href="signup.html" id="nav-signup">Signup</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <button id="nav-logout" class="hidden">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page" role="main">
+    <div class="container">
+      <div class="card" style="max-width:420px; margin: 0 auto;">
+        <h2>Login</h2>
+        <form onsubmit="return false;">
+          <label for="loginEmail">Email or Username</label>
+          <input type="text" id="loginEmail" placeholder="Enter email or username" autocomplete="username" required />
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
+          <div class="spacer"></div>
+          <button class="btn" id="btn-login" style="width:100%" aria-label="Login" type="submit">Login</button>
+        </form>
+        <p class="muted">Don't have an account? <a href="signup.html">Sign up</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

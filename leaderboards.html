@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaderboards - Carbon Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand"><div class="logo"></div> Carbon Tracker</a>
+      <nav class="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community">Community & Challenges</a>
+
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="reports.html" id="nav-reports">Reports</a>
+        <a href="leaderboards.html" id="nav-leaderboards" class="active">Leaderboards</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <a href="account.html" id="nav-account">Account</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <h2>🏆 Gamified Eco-Challenges & Leaderboards</h2>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0">🥇 Leaderboards</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" id="btn-view-leaderboard">🔄 Refresh Leaderboard</button>
+          </div>
+        </div>
+        <p id="challengeStatus" class="muted" style="margin:8px 0 10px;">Top savers this month.</p>
+        <div class="table-wrap">
+          <table id="leaderboardTable" aria-label="Leaderboard">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>User</th>
+                <th>Total CO₂ (kg)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

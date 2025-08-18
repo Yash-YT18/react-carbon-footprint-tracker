@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Challenges - Carbon Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta http-equiv="refresh" content="0; url=community.html" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand"><div class="logo"></div> Carbon Tracker</a>
+      <nav class="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community" class="active">Community & Challenges</a>
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="reports.html" id="nav-reports">Reports</a>
+        <a href="leaderboards.html" id="nav-leaderboards">Leaderboards</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <a href="account.html" id="nav-account">Account</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div class="card">
+        <h2>Challenges moved</h2>
+        <p class="muted">We merged Challenges into the Community page.</p>
+        <div class="spacer"></div>
+        <a class="btn" href="community.html">Go to Community & Challenges</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // JS redirect as an extra safeguard
+    setTimeout(() => { if (location.pathname.endsWith('challenges.html')) location.href = 'community.html'; }, 0);
+  </script>
+</body>
+</html>

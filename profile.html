@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile - Carbon Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- Load external libraries first -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand"><div class="logo"></div> Carbon Tracker</a>
+      <nav class="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community">Community & Challenges</a>
+
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="reports.html" id="nav-reports">Reports</a>
+        <a href="leaderboards.html" id="nav-leaderboards">Leaderboards</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <a href="account.html" id="nav-account">Account</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <h2>👋 Welcome, <span id="userEmail">User</span></h2>
+
+      <!-- Emission history chart -->
+      <div class="card">
+        <h3>📈 Emission History</h3>
+        <div style="height: 260px; position: relative;">
+          <canvas id="trendChart" aria-label="Emission History Chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 Emission History</h3>
+        <table id="historyTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Travel CO₂</th>
+              <th>Electricity CO₂</th>
+              <th>Food CO₂</th>
+              <th>Total CO₂</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="spacer"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="downloadPDF()">📄 Download PDF</button>
+          <button class="btn btn-outline" onclick="downloadExcel()">📊 Download Excel</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💡 Tips to Reduce Your Carbon Footprint</h3>
+        <button class="btn" onclick="generateTips()">🔄 Get New Tips</button>
+        <ul id="tipsList"></ul>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

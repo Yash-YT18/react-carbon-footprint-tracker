@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbon Footprint Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+
+    <div class="header-inner" role="navigation" aria-label="Primary">
+      <a href="index.html" class="brand"><div class="logo" aria-hidden="true"></div> Carbon Tracker</a>
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <nav class="primary-nav" id="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community">Community & Challenges</a>
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="reports.html" id="nav-reports">Reports</a>
+        <a href="leaderboards.html" id="nav-leaderboards">Leaderboards</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <a href="account.html" id="nav-account">Account</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <section class="hero">
+        <h2>Track, Reduce, and Offset Your Carbon Footprint</h2>
+        <p>Join our community in building a sustainable future. Calculate, visualize, and act on your CO₂ data with powerful, user-friendly tools designed for maximum impact.</p>
+        <div class="spacer"></div>
+        <a href="calculate.html" class="btn btn-lg">Start Calculating</a>
+      </section>
+
+      <div class="spacer"></div>
+
+      <section>
+        <h2>Features</h2>
+        <div class="spacer"></div>
+        <div class="features">
+          <div class="feature">
+            <h3>Carbon Calculator</h3>
+            <p>Simple inputs, fast results, realistic factors for accurate emissions tracking.</p>
+          </div>
+          <div class="feature">
+            <h3>Data Visualization</h3>
+            <p>Beautiful charts and trends to understand your environmental impact over time.</p>
+          </div>
+          <div class="feature">
+            <h3>AI Recommendations</h3>
+            <p>Smart, personalized suggestions to reduce your carbon footprint effectively.</p>
+          </div>
+          <div class="feature">
+            <h3>Community Challenges</h3>
+            <p>Participate in group challenges and compete with friends for sustainability.</p>
+          </div>
+          <div class="feature">
+            <h3>Certificates</h3>
+            <p>Earn and download certificates to celebrate your environmental achievements.</p>
+          </div>
+          <div class="feature">
+            <h3>Progress Tracking</h3>
+            <p>Monitor your journey with detailed reports and historical data analysis.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

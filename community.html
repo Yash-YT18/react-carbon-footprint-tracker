@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community & Challenges - Carbon Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand"><div class="logo"></div> Carbon Tracker</a>
+      <nav class="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community" class="active">Community & Challenges</a>
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="reports.html" id="nav-reports">Reports</a>
+        <a href="leaderboards.html" id="nav-leaderboards">Leaderboards</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <a href="account.html" id="nav-account">Account</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container" id="community-root">
+      <h2>🌍 Community & Challenges</h2>
+      <p class="muted">Join or create challenges, share progress, and keep everyone motivated.</p>
+
+      <!-- Challenges (single compact card) -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0">🏆 Challenges</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="sr-only" for="chFilter">Filter</label>
+            <select id="chFilter">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="completed">Completed</option>
+              <option value="transport">Transport</option>
+              <option value="energy">Energy</option>
+              <option value="food">Food</option>
+              <option value="lifestyle">Lifestyle</option>
+              <option value="event">Event</option>
+            </select>
+            <label class="sr-only" for="chSort">Sort</label>
+            <select id="chSort">
+              <option value="popularity">Popularity</option>
+              <option value="start">Start date</option>
+              <option value="end">End date</option>
+              <option value="progress">Progress</option>
+            </select>
+            <button class="btn btn-outline" id="btn-refresh-challenges">Refresh</button>
+            <button class="btn" id="btn-toggle-create-challenge">Create Challenge</button>
+          </div>
+        </div>
+
+        <!-- Inline create challenge form (collapsed by default) -->
+        <div id="chCreateForm" class="card" style="margin-top:12px; display:none;">
+          <h4 style="margin:0 0 6px;">✨ Create a Challenge</h4>
+          <label for="chName">Name</label>
+          <input type="text" id="chName" placeholder="e.g., Bike to Work Week" />
+          <label for="chDesc">Description</label>
+          <textarea id="chDesc" rows="3" placeholder="What is this challenge about?"></textarea>
+          <label for="chTarget">Target CO₂ reduction (kg)</label>
+          <input type="number" id="chTarget" placeholder="100" inputmode="decimal" />
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+            <div>
+              <label for="chStart">Start date</label>
+              <input type="date" id="chStart" />
+            </div>
+            <div>
+              <label for="chEnd">End date</label>
+              <input type="date" id="chEnd" />
+            </div>
+            <div>
+              <label for="chCategory">Category</label>
+              <select id="chCategory">
+                <option value="transport">Transport</option>
+                <option value="energy">Energy</option>
+                <option value="food">Food</option>
+                <option value="lifestyle">Lifestyle</option>
+                <option value="event">Event (Rally, Cleanliness Drive, etc.)</option>
+              </select>
+            </div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="btn-create-challenge">Create</button>
+        </div>
+
+        <div class="spacer"></div>
+
+        <!-- Directory list (includes everything) -->
+        <h4 style="margin:0 0 6px;">📋 All Challenges</h4>
+        <div id="challengesList" class="stack" aria-live="polite"></div>
+
+        <div class="spacer"></div>
+
+        <!-- Details panel -->
+        <div id="challengeDetails"></div>
+      </div>
+
+      <!-- Community (single compact card) -->
+      <div class="card">
+
+        <!-- Inline post form (collapsed by default) -->
+        <div id="postFormWrap" class="card" style="margin-top:12px; display:none;">
+          <h4 style="margin:0 0 6px;">✍️ Create Post</h4>
+          <label for="postTitle">Title</label>
+          <input type="text" id="postTitle" placeholder="Quick title (e.g., Switched to biking!)" />
+          <label for="postContent">Content</label>
+          <textarea id="postContent" rows="3" placeholder="Write something helpful or share your progress..."></textarea>
+          <div class="spacer"></div>
+          <button class="btn" id="btn-create-post">Post</button>
+          <p id="postHint" class="muted" style="margin-top:8px;">
+            You'll be shown as your username when logged in. If not, it's posted as Guest locally.
+          </p>
+        </div>
+
+        <div class="spacer"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <h4 style="margin:0 0 6px;">💬 Recent Posts</h4>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" id="btn-refresh-posts">Refresh</button>
+            <button class="btn" id="btn-toggle-post-form">Create Post</button>
+          </div>
+        </div>
+        <div id="postsList" class="stack" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

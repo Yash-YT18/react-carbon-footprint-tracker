@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account - Carbon Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand"><div class="logo"></div> Carbon Tracker</a>
+      <nav class="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community">Community & Challenges</a>
+
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="reports.html" id="nav-reports">Reports</a>
+        <a href="leaderboards.html" id="nav-leaderboards">Leaderboards</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <a href="account.html" id="nav-account" class="active">Account</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <h2>👤 Account Management</h2>
+
+      <!-- Show when signed OUT -->
+      <div class="card" id="account-auth-forms" style="max-width:560px;">
+        <h3>🔐 Sign In</h3>
+        <form onsubmit="return false;">
+          <label for="loginEmail">Email or Username</label>
+          <input type="text" id="loginEmail" placeholder="Enter email or username" autocomplete="username" />
+          <label for="loginPassword">Password</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" style="flex:1;" />
+            <button type="button" class="btn btn-outline" id="toggle-login-pass" title="Show/Hide">Show</button>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="btn-login" type="submit">Login</button>
+        </form>
+        <div class="spacer"></div>
+        <h3>✨ Create Account</h3>
+        <form onsubmit="return false;">
+          <label for="signupUsername">Username</label>
+          <input type="text" id="signupUsername" placeholder="Choose a username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" />
+          <label for="signupEmail">Email</label>
+          <input type="email" id="signupEmail" placeholder="Enter your email" autocomplete="username" />
+          <label for="signupPassword">Password</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="password" id="signupPassword" placeholder="Enter your password" autocomplete="new-password" style="flex:1;" />
+            <button type="button" class="btn btn-outline" id="toggle-signup-pass" title="Show/Hide">Show</button>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="btn-signup" type="submit">Create Account</button>
+        </form>
+      </div>
+
+      <!-- Show when signed IN -->
+      <div class="card hidden" id="account-details" style="max-width:560px;">
+        <h3>📊 Account Details</h3>
+        <p class="muted">Signed in as: <strong id="userEmail"></strong></p>
+
+        <label for="usernameInput">Username</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="usernameInput" placeholder="Your username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" style="flex:1;" />
+          <button class="btn" id="btn-save-username" type="button">Save Username</button>
+        </div>
+        <div class="spacer"></div>
+
+        <label for="thresholdInput">CO₂ Limit (kg)</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="number" id="thresholdInput" placeholder="100" min="0" style="flex:1;" />
+          <button class="btn" id="btn-save-threshold" type="button">Save CO₂ Limit</button>
+        </div>
+        <div class="spacer"></div>
+
+        <h4>🔒 Change Password</h4>
+        <label for="newPassword">New Password</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="password" id="newPassword" placeholder="New password" style="flex:1;" />
+          <button type="button" class="btn btn-outline" id="toggle-new-pass" title="Show/Hide">Show</button>
+        </div>
+        <div class="spacer"></div>
+
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btn-change-password" type="button">Change Password</button>
+          <button class="btn btn-outline" id="btn-logout" type="button">Logout</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

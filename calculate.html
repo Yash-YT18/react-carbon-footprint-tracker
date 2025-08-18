@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbon Footprint Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+
+    <div class="header-inner" role="navigation" aria-label="Primary">
+      <a href="index.html" class="brand"><div class="logo" aria-hidden="true"></div> Carbon Tracker</a>
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <nav class="primary-nav" id="primary-nav">
+        <a href="index.html">Home</a>
+        <a href="calculate.html">Calculate</a>
+        <a href="community.html" id="nav-community">Community & Challenges</a>
+
+        <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
+        <a href="reports.html" id="nav-reports">Reports</a>
+        <a href="leaderboards.html" id="nav-leaderboards">Leaderboards</a>
+        <a href="air.html" id="nav-air">Air Quality</a>
+        <a href="account.html" id="nav-account">Account</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page" role="main">
+    <div class="container">
+      <div class="card">
+        <h2>🌱 Calculate Your CO₂ Emissions</h2>
+        <p class="muted">Enter your daily activities to get personalized carbon footprint insights.</p>
+        <div class="spacer"></div>
+        
+        <label for="distance">Travel Distance (km)</label>
+        <input type="number" id="distance" placeholder="e.g., 10" inputmode="decimal" aria-describedby="distanceHelp" />
+        <small id="distanceHelp" class="sr-only">Enter distance traveled in kilometers.</small>
+
+        <label for="electricity">Electricity Usage (kWh)</label>
+        <input type="number" id="electricity" placeholder="e.g., 5" inputmode="decimal" aria-describedby="elecHelp" />
+        <small id="elecHelp" class="sr-only">Enter electricity used in kilowatt-hours.</small>
+
+        <label for="food">Diet Type</label>
+        <select id="food" aria-label="Diet type">
+          <option value="Veg">Veg</option>
+          <option value="Mixed">Mixed</option>
+          <option value="Non-Veg">Non-Veg</option>
+        </select>
+
+        <div class="spacer"></div>
+        <button class="btn btn-lg" id="btn-calc" aria-label="Calculate carbon footprint" style="width: 100%;">Calculate My Footprint</button>
+
+        <div id="resultsSection" class="results hidden" aria-live="polite">
+          <div class="spacer"></div>
+
+          <div class="card" aria-label="Calculation results">
+            <h3 style="margin-top:0">Your CO₂ Results</h3>
+            <p id="co2_result" style="font-size:20px; font-weight:800; margin: 6px 0 12px;"></p>
+            <div class="stat-grid">
+              <div class="stat">
+                <div class="stat-title">Travel</div>
+                <div class="stat-value"><span id="travel_co2">0</span> kg</div>
+              </div>
+              <div class="stat">
+                <div class="stat-title">Electricity</div>
+                <div class="stat-value"><span id="electricity_co2">0</span> kg</div>
+              </div>
+              <div class="stat">
+                <div class="stat-title">Food</div>
+                <div class="stat-value"><span id="food_co2">0</span> kg</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="card" aria-label="AI recommendations">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <h3 style="margin:0">🤖 AI-Powered Recommendations</h3>
+              <button class="btn btn-outline" id="btn-tips" aria-label="Generate tips">Refresh tips</button>
+            </div>
+            <p class="muted" style="margin:8px 0 0;">Actionable tips to reduce environmental impact.</p>
+            <ul id="tipsList" style="margin:10px 0 0 18px;"></ul>
+          </div>
+
+          <div class="spacer"></div>
+
+          <!-- Removed Monthly Reports, Challenges/Leaderboards, and Certificate from Calculate page as requested -->
+
+          <div class="spacer"></div>
+
+          <div class="card" aria-label="AI-Powered Habit Coach">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <h3 style="margin:0">🎯 AI-Powered Habit Coach</h3>
+              <button class="btn btn-outline" id="btn-habits" aria-label="Generate habit plan">Start</button>
+            </div>
+            <p class="muted" style="margin:8px 0 0;">Personalized daily habits based on your footprint.</p>
+            <ul id="habitList" style="margin:10px 0 0 18px;"></ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.1/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>
