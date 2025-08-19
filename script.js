@@ -2111,53 +2111,131 @@ async function generateCertificate() {
       // Removed signature area for a minimal look
 
     } else {
-      // Elegant fallback layout (no template available)
-      // Soft background
-      doc.setFillColor(247, 249, 252);
+      // Green appreciation style — refined spacing and centering
+      const greenDark = [7, 71, 42];
+      const green = [18, 117, 75];
+      const greenLight = [147, 214, 187];
+      const gold = [201, 162, 39];
+      const cream = [255, 253, 246];
+
+      // Background
+      doc.setFillColor(...cream);
       doc.rect(0, 0, pageW, pageH, 'F');
 
-      // Add subtle nature ornaments
-      drawNatureBackground();
+      // Curved corner swooshes (approximate with big ellipses)
+      function drawSwooshes() {
+        // Top-right dark base
+        doc.setFillColor(...greenDark);
+        doc.ellipse(pageW + 50, -20, 140, 140, 'F');
+        // Mid green
+        doc.setFillColor(...green);
+        doc.ellipse(pageW + 20, 0, 120, 120, 'F');
+        // Highlight rim
+        doc.setFillColor(255, 255, 255);
+        doc.ellipse(pageW - 4, 12, 98, 98, 'F');
+        // Inner light green
+        doc.setFillColor(...greenLight);
+        doc.ellipse(pageW - 12, 22, 88, 88, 'F');
 
-      // Header
-      doc.setTextColor(30, 30, 30);
-      doc.setFontSize(34);
+        // Bottom-left echo
+        doc.setFillColor(...greenDark);
+        doc.ellipse(-26, pageH + 6, 108, 108, 'F');
+        doc.setFillColor(...green);
+        doc.ellipse(-6, pageH - 6, 90, 90, 'F');
+      }
+      drawSwooshes();
+
+      // Inner framed border with larger margins
+      doc.setDrawColor(0, 60, 40);
+      doc.setLineWidth(1.2);
+      doc.rect(24, 24, pageW - 48, pageH - 48, 'S');
+
+      // Corner accents (gold short lines) with breathing room
+      doc.setDrawColor(...gold);
+      doc.setLineWidth(1.6);
+      // Top-left
+      doc.line(34, 34, 64, 34);
+      doc.line(34, 34, 34, 52);
+      // Top-right
+      doc.line(pageW - 64, 34, pageW - 34, 34);
+      doc.line(pageW - 34, 34, pageW - 34, 52);
+      // Bottom-right
+      doc.line(pageW - 34, pageH - 34, pageW - 34, pageH - 52);
+      doc.line(pageW - 64, pageH - 34, pageW - 34, pageH - 34);
+      // Bottom-left
+      doc.line(34, pageH - 34, 64, pageH - 34);
+      doc.line(34, pageH - 34, 34, pageH - 52);
+
+      // Header — centered with more vertical spacing
+      doc.setTextColor(22, 80, 55);
       doc.setFont('helvetica', 'bold');
-      doc.text('CERTIFICATE', pageW / 2, 30, { align: 'center' });
+      doc.setFontSize(30);
+      doc.text('CERTIFICATE', pageW / 2, 44, { align: 'center' });
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(16);
-      doc.text('OF APPRECIATION', pageW / 2, 40, { align: 'center' });
+      doc.text('OF APPRECIATION', pageW / 2, 56, { align: 'center' });
 
-      // Thin divider
-      doc.setDrawColor(180, 180, 180);
-      doc.setLineWidth(0.6);
-      doc.line(30, 48, pageW - 30, 48);
-
-      // Presented to
-      doc.setTextColor(80, 80, 80);
+      // Presented line
+      doc.setTextColor(90, 90, 90);
       doc.setFontSize(12);
-      doc.text('this certificate is presented to', pageW / 2, 62, { align: 'center' });
+      doc.text('This certificate is proudly presented to:', pageW / 2, 80, { align: 'center' });
 
-      // Name
-      drawFittedName(username, 90, 220);
+      // Recipient name in elegant style
+      const nameY = 106;
+      doc.setFont('times', 'italic');
+      (function drawFittedNameGreen(text, y, maxWidth) {
+        let size = 38;
+        while (size > 18) {
+          doc.setFontSize(size);
+          if (doc.getTextWidth(text) <= maxWidth) break;
+          size -= 1.2;
+        }
+        doc.setTextColor(20, 70, 50);
+        doc.text(text, pageW / 2, y, { align: 'center' });
+      })(username, nameY, 220);
+
+      // Gold underline under name, clamped width for consistency
+      doc.setDrawColor(...gold);
+      doc.setLineWidth(0.8);
+      const nameW = doc.getTextWidth(username);
+      const underlineW = Math.max(140, Math.min(220, nameW + 40));
+      doc.line((pageW - underlineW) / 2, nameY + 5, (pageW + underlineW) / 2, nameY + 5);
 
       // Body text
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(70, 70, 70);
       doc.setFontSize(12);
-      doc.text('for actively participating in carbon footprint tracking', pageW / 2, 108, { align: 'center' });
-      doc.text('and making a positive impact on our environment.', pageW / 2, 118, { align: 'center' });
+      doc.text('for demonstrating commitment to sustainability by tracking your', pageW / 2, 132, { align: 'center' });
+      doc.text('carbon footprint and adopting eco-friendly habits.', pageW / 2, 144, { align: 'center' });
 
-      // Stats (if available)
+      // Stats (optional)
       if (totalEntries > 0) {
         doc.setFontSize(11);
-        doc.text(`Total tracking entries: ${totalEntries}  •  Total CO2 tracked: ${totalEmissions.toFixed(2)} kg`, pageW / 2, 132, { align: 'center' });
+        doc.setTextColor(60, 60, 60);
+        // Use plain CO2 to ensure font compatibility
+        doc.text(`Entries: ${totalEntries}  •  Total CO2 tracked: ${totalEmissions.toFixed(2)} kg`, pageW / 2, 152, { align: 'center' });
       }
 
-      // Minimal footer (no signature)
-      doc.setTextColor(120, 120, 120);
+      // Center seal
+      doc.setDrawColor(...gold);
+      doc.setFillColor(...gold);
+      doc.circle(pageW / 2, 172, 12, 'FD');
+      doc.setFillColor(18, 117, 75);
+      doc.circle(pageW / 2, 172, 9, 'F');
+
+      // Signature bars removed per request
+
+      // Bottom rule
+      doc.setDrawColor(0, 60, 40);
+      doc.setLineWidth(1);
+      doc.line(84, pageH - 22, pageW - 84, pageH - 22);
+
+      // Footer
+      doc.setTextColor(110, 110, 110);
+      doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      doc.text(`Generated on ${new Date().toLocaleDateString('en-US')}`, pageW / 2, 196, { align: 'center' });
+      const certId = `${currentUser.id.slice(0, 8)}-${Date.now().toString().slice(-6)}`;
+      doc.text(`Issued on ${new Date().toLocaleDateString('en-US')}  •  Certificate ID: ${certId}` , pageW / 2, 202, { align: 'center' });
     }
 
     // Save the PDF
