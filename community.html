@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Community & Challenges - Carbon Tracker</title>
+  <title>Events & Challenges - Carbon Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
       <nav class="primary-nav">
         <a href="index.html">Home</a>
         <a href="calculate.html">Calculate</a>
-        <a href="community.html" id="nav-community" class="active">Community & Challenges</a>
+        <a href="community.html" id="nav-community" class="active">Community</a>
         <a href="profile.html" id="nav-profile" class="hidden">Dashboard</a>
         <a href="reports.html" id="nav-reports">Reports</a>
         <a href="leaderboards.html" id="nav-leaderboards">Leaderboards</a>
@@ -29,33 +29,16 @@
 
   <main class="page">
     <div class="container" id="community-root">
-      <h2>🌍 Community & Challenges</h2>
+      <h2>🌍 Events & Challenges</h2>
       <p class="muted">Join or create challenges, share progress, and keep everyone motivated.</p>
 
       <!-- Challenges (single compact card) -->
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0">🏆 Challenges</h3>
+          <h3 style="margin:0">🏆 Events & Challenges</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <label class="sr-only" for="chFilter">Filter</label>
-            <select id="chFilter">
-              <option value="all">All</option>
-              <option value="active">Active</option>
-              <option value="upcoming">Upcoming</option>
-              <option value="completed">Completed</option>
-              <option value="transport">Transport</option>
-              <option value="energy">Energy</option>
-              <option value="food">Food</option>
-              <option value="lifestyle">Lifestyle</option>
-              <option value="event">Event</option>
-            </select>
-            <label class="sr-only" for="chSort">Sort</label>
-            <select id="chSort">
-              <option value="popularity">Popularity</option>
-              <option value="start">Start date</option>
-              <option value="end">End date</option>
-              <option value="progress">Progress</option>
-            </select>
+
+
             <button class="btn btn-outline" id="btn-refresh-challenges">Refresh</button>
             <button class="btn" id="btn-toggle-create-challenge">Create Challenge</button>
           </div>
@@ -82,10 +65,7 @@
             <div>
               <label for="chCategory">Category</label>
               <select id="chCategory">
-                <option value="transport">Transport</option>
-                <option value="energy">Energy</option>
-                <option value="food">Food</option>
-                <option value="lifestyle">Lifestyle</option>
+                <option value="challenge">Challenge (Transport, Energy, Food, Lifestyle)</option>
                 <option value="event">Event (Rally, Cleanliness Drive, etc.)</option>
               </select>
             </div>
@@ -97,7 +77,17 @@
         <div class="spacer"></div>
 
         <!-- Directory list (includes everything) -->
-        <h4 style="margin:0 0 6px;">📋 All Challenges</h4>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <h4 style="margin:0 0 6px;">📋 Browse</h4>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label class="sr-only" for="typeFilter">Type</label>
+            <select id="typeFilter">
+              <option value="all">All</option>
+              <option value="challenge">Challenges</option>
+              <option value="event">Events</option>
+            </select>
+          </div>
+        </div>
         <div id="challengesList" class="stack" aria-live="polite"></div>
 
         <div class="spacer"></div>
@@ -116,6 +106,11 @@
           <input type="text" id="postTitle" placeholder="Quick title (e.g., Switched to biking!)" />
           <label for="postContent">Content</label>
           <textarea id="postContent" rows="3" placeholder="Write something helpful or share your progress..."></textarea>
+
+          <label for="postImage">Image (optional)</label>
+          <input type="file" id="postImage" accept="image/*" />
+          <small class="muted">Max ~2MB recommended. JPG/PNG/WebP.</small>
+
           <div class="spacer"></div>
           <button class="btn" id="btn-create-post">Post</button>
           <p id="postHint" class="muted" style="margin-top:8px;">

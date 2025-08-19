@@ -42,9 +42,38 @@ CREATE TABLE IF NOT EXISTS posts (
     title VARCHAR(255) NOT NULL,
     content TEXT NOT NULL,
     author VARCHAR(255),
+    image_url TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Ensure image_url column exists for older deployments
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS image_url TEXT;
+
+-- Storage: create a public bucket for post images (run once)
+DO $$ BEGIN
+  INSERT INTO storage.buckets (id, name, public)
+  VALUES ('posts', 'posts', true)
+  ON CONFLICT (id) DO NOTHING;
+END $$;
+
+-- Storage RLS policies for 'posts' bucket
+-- Allow anyone to read; only authenticated users can upload/delete their own paths
+DROP POLICY IF EXISTS "Public read access" ON storage.objects;
+CREATE POLICY "Public read access" ON storage.objects
+  FOR SELECT TO anon, authenticated USING (bucket_id = 'posts');
+
+DROP POLICY IF EXISTS "User can upload to own folder" ON storage.objects;
+CREATE POLICY "User can upload to own folder" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (bucket_id = 'posts' AND (auth.uid()::text = (storage.foldername(name))[1]));
+
+DROP POLICY IF EXISTS "User can update own objects" ON storage.objects;
+CREATE POLICY "User can update own objects" ON storage.objects
+  FOR UPDATE TO authenticated USING (bucket_id = 'posts' AND (auth.uid()::text = (storage.foldername(name))[1]));
+
+DROP POLICY IF EXISTS "User can delete own objects" ON storage.objects;
+CREATE POLICY "User can delete own objects" ON storage.objects
+  FOR DELETE TO authenticated USING (bucket_id = 'posts' AND (auth.uid()::text = (storage.foldername(name))[1]));
 
 -- 5. Create challenge_participants table (for future use)
 CREATE TABLE IF NOT EXISTS challenge_participants (
@@ -55,12 +84,32 @@ CREATE TABLE IF NOT EXISTS challenge_participants (
     UNIQUE(challenge_id, user_id)
 );
 
+-- 6. Create post_likes table (unique like per user per post)
+CREATE TABLE IF NOT EXISTS post_likes (
+    id BIGSERIAL PRIMARY KEY,
+    post_id BIGINT REFERENCES posts(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(post_id, user_id)
+);
+
+-- 7. Create post_comments table
+CREATE TABLE IF NOT EXISTS post_comments (
+    id BIGSERIAL PRIMARY KEY,
+    post_id BIGINT REFERENCES posts(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Enable Row Level Security (RLS) on all tables
 ALTER TABLE carbon_data ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE challenges ENABLE ROW LEVEL SECURITY;
 ALTER TABLE posts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE challenge_participants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE post_likes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE post_comments ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for carbon_data (drop/create for idempotency)
 DROP POLICY IF EXISTS "Users can view own carbon data" ON carbon_data;
@@ -126,6 +175,36 @@ DROP POLICY IF EXISTS "Users can delete own posts" ON posts;
 CREATE POLICY "Users can delete own posts" ON posts
     FOR DELETE TO authenticated USING (auth.uid() = user_id);
 
+-- RLS Policies for post_likes
+DROP POLICY IF EXISTS "Anyone can view likes" ON post_likes;
+CREATE POLICY "Anyone can view likes" ON post_likes
+    FOR SELECT TO authenticated, anon USING (true);
+
+DROP POLICY IF EXISTS "Users can like posts" ON post_likes;
+CREATE POLICY "Users can like posts" ON post_likes
+    FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can unlike own likes" ON post_likes;
+CREATE POLICY "Users can unlike own likes" ON post_likes
+    FOR DELETE TO authenticated USING (auth.uid() = user_id);
+
+-- RLS Policies for post_comments
+DROP POLICY IF EXISTS "Anyone can view comments" ON post_comments;
+CREATE POLICY "Anyone can view comments" ON post_comments
+    FOR SELECT TO authenticated, anon USING (true);
+
+DROP POLICY IF EXISTS "Users can comment" ON post_comments;
+CREATE POLICY "Users can comment" ON post_comments
+    FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can edit own comments" ON post_comments;
+CREATE POLICY "Users can edit own comments" ON post_comments
+    FOR UPDATE TO authenticated USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can delete own comments" ON post_comments;
+CREATE POLICY "Users can delete own comments" ON post_comments
+    FOR DELETE TO authenticated USING (auth.uid() = user_id);
+
 -- RLS Policies for challenge_participants
 DROP POLICY IF EXISTS "Users can view challenge participants" ON challenge_participants;
 CREATE POLICY "Users can view challenge participants" ON challenge_participants
@@ -146,6 +225,10 @@ CREATE INDEX IF NOT EXISTS idx_challenges_creator_id ON challenges(creator_id);
 CREATE INDEX IF NOT EXISTS idx_challenges_dates ON challenges(start_date, end_date);
 CREATE INDEX IF NOT EXISTS idx_posts_user_id ON posts(user_id);
 CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at);
+CREATE INDEX IF NOT EXISTS idx_post_likes_post_id ON post_likes(post_id);
+CREATE INDEX IF NOT EXISTS idx_post_likes_user_id ON post_likes(user_id);
+CREATE INDEX IF NOT EXISTS idx_post_comments_post_id ON post_comments(post_id);
+CREATE INDEX IF NOT EXISTS idx_post_comments_user_id ON post_comments(user_id);
 
 -- Trigger to automatically update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()

@@ -1236,7 +1236,29 @@ function initializeCommunityPage() {
   if (actualCreatePostBtn) {
     actualCreatePostBtn.addEventListener('click', createPost);
   }
-  
+
+  // Hide target when category is 'event'
+  const catSelect = document.getElementById('chCategory');
+  const targetLabel = document.querySelector('label[for="chTarget"]');
+  const targetInput = document.getElementById('chTarget');
+  const updateTargetVisibility = () => {
+    if (!catSelect) return;
+    const isEvent = catSelect.value === 'event';
+    if (targetLabel) targetLabel.style.display = isEvent ? 'none' : '';
+    if (targetInput) targetInput.style.display = isEvent ? 'none' : '';
+  };
+  if (catSelect) {
+    catSelect.addEventListener('change', updateTargetVisibility);
+    // Initialize visibility on load
+    updateTargetVisibility();
+  }
+
+  // Type filter (All / Challenges / Events)
+  const typeFilter = document.getElementById('typeFilter');
+  if (typeFilter) {
+    typeFilter.addEventListener('change', () => loadChallenges());
+  }
+
   // Load initial data
   loadChallenges();
   loadPosts();
@@ -1250,26 +1272,106 @@ function initializeCommunityPage() {
   });
 }
 
+// Edit mode state
+let currentChallengeEditId = null; // when not null, challenge form is in edit mode
+let currentPostEditId = null;      // when not null, post form is in edit mode
+
 function toggleCreateChallengeForm() {
   const form = document.getElementById('chCreateForm');
   const btn = document.getElementById('btn-toggle-create-challenge');
+  const submitBtn = document.getElementById('btn-create-challenge');
   
   if (form) {
     const isHidden = form.style.display === 'none';
     form.style.display = isHidden ? 'block' : 'none';
-    btn.textContent = isHidden ? 'Cancel' : 'Create Challenge';
+    // If editing, the toggle acts as cancel edit
+    if (currentChallengeEditId) {
+      if (!isHidden) {
+        // closing while editing -> exit edit mode
+        exitChallengeEditMode();
+      }
+      btn.textContent = isHidden ? 'Cancel Edit' : 'Create Challenge';
+    } else {
+      btn.textContent = isHidden ? 'Cancel' : 'Create Challenge';
+    }
+    if (submitBtn) submitBtn.textContent = currentChallengeEditId ? 'Save Changes' : 'Create';
   }
 }
 
 function toggleCreatePostForm() {
   const form = document.getElementById('postFormWrap');
   const btn = document.getElementById('btn-toggle-post-form');
+  const submitBtn = document.getElementById('btn-create-post');
   
   if (form) {
     const isHidden = form.style.display === 'none';
     form.style.display = isHidden ? 'block' : 'none';
-    btn.textContent = isHidden ? 'Cancel' : 'Create Post';
+    // If editing, the toggle acts as cancel edit
+    if (currentPostEditId) {
+      if (!isHidden) {
+        // closing while editing -> exit edit mode
+        exitPostEditMode();
+      }
+      btn.textContent = isHidden ? 'Cancel Edit' : 'Create Post';
+    } else {
+      btn.textContent = isHidden ? 'Cancel' : 'Create Post';
+    }
+    if (submitBtn) submitBtn.textContent = currentPostEditId ? 'Save Changes' : 'Post';
   }
+}
+
+function enterChallengeEditMode(ch) {
+  currentChallengeEditId = ch.id;
+  // populate fields
+  document.getElementById('chName').value = ch.name || '';
+  document.getElementById('chDesc').value = ch.description || '';
+  document.getElementById('chTarget').value = ch.category === 'event' ? '' : (ch.target ?? '');
+  document.getElementById('chStart').value = ch.start_date || '';
+  document.getElementById('chEnd').value = ch.end_date || '';
+  const catSel = document.getElementById('chCategory');
+  if (catSel) catSel.value = ch.category || 'challenge';
+  const submitBtn = document.getElementById('btn-create-challenge');
+  if (submitBtn) submitBtn.textContent = 'Save Changes';
+  const toggleBtn = document.getElementById('btn-toggle-create-challenge');
+  if (toggleBtn) toggleBtn.textContent = 'Cancel Edit';
+  const form = document.getElementById('chCreateForm');
+  if (form) form.style.display = 'block';
+}
+
+function exitChallengeEditMode() {
+  currentChallengeEditId = null;
+  // reset fields
+  document.getElementById('chName').value = '';
+  document.getElementById('chDesc').value = '';
+  document.getElementById('chTarget').value = '';
+  document.getElementById('chStart').value = '';
+  document.getElementById('chEnd').value = '';
+  const submitBtn = document.getElementById('btn-create-challenge');
+  if (submitBtn) submitBtn.textContent = 'Create';
+}
+
+function enterPostEditMode(post) {
+  currentPostEditId = post.id;
+  document.getElementById('postTitle').value = post.title || '';
+  document.getElementById('postContent').value = post.content || '';
+  const imgInput = document.getElementById('postImage');
+  if (imgInput) imgInput.value = '';
+  const submitBtn = document.getElementById('btn-create-post');
+  if (submitBtn) submitBtn.textContent = 'Save Changes';
+  const toggleBtn = document.getElementById('btn-toggle-post-form');
+  if (toggleBtn) toggleBtn.textContent = 'Cancel Edit';
+  const form = document.getElementById('postFormWrap');
+  if (form) form.style.display = 'block';
+}
+
+function exitPostEditMode() {
+  currentPostEditId = null;
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+  const imgInput = document.getElementById('postImage');
+  if (imgInput) imgInput.value = '';
+  const submitBtn = document.getElementById('btn-create-post');
+  if (submitBtn) submitBtn.textContent = 'Post';
 }
 
 async function createChallenge() {
@@ -1280,58 +1382,72 @@ async function createChallenge() {
 
   const name = document.getElementById('chName')?.value;
   const description = document.getElementById('chDesc')?.value;
-  const target = parseFloat(document.getElementById('chTarget')?.value);
+  const rawTarget = (document.getElementById('chTarget')?.value || '').trim();
   const startDate = document.getElementById('chStart')?.value;
   const endDate = document.getElementById('chEnd')?.value;
   const category = document.getElementById('chCategory')?.value;
+  const isEvent = category === 'event';
+  const target = isEvent ? 0 : parseFloat(rawTarget);
 
-  if (!name || !description || !target || !startDate || !endDate) {
-    showToast('Please fill in all fields', 'warning');
+  if (!name || !description || !startDate || !endDate || (!isEvent && (!rawTarget || isNaN(target)))) {
+    showToast('Please fill in all required fields', 'warning');
     return;
   }
 
   const btn = document.getElementById('btn-create-challenge');
   btn.disabled = true;
-  btn.textContent = 'Creating...';
+  btn.textContent = currentChallengeEditId ? 'Saving...' : 'Creating...';
 
   try {
     if (!supabase) {
       throw new Error('Database not available');
     }
 
-    const { error } = await supabase
-      .from('challenges')
-      .insert({
-        creator_id: currentUser.id,
-        name: name,
-        description: description,
-        target: target,
-        start_date: startDate,
-        end_date: endDate,
-        category: category,
-        created_at: new Date().toISOString()
-      });
+    if (currentChallengeEditId) {
+      // Update existing challenge (owner only)
+      const { error } = await supabase
+        .from('challenges')
+        .update({ name: name, description: description, target: target, start_date: startDate, end_date: endDate, category: category })
+        .eq('id', currentChallengeEditId)
+        .eq('creator_id', currentUser.id);
+      if (error) throw error;
+      showToast('Challenge updated successfully!', 'success');
+      exitChallengeEditMode();
+      const form = document.getElementById('chCreateForm');
+      if (form) form.style.display = 'none';
+      const toggleBtn = document.getElementById('btn-toggle-create-challenge');
+      if (toggleBtn) toggleBtn.textContent = 'Create Challenge';
+    } else {
+      const { error } = await supabase
+        .from('challenges')
+        .insert({
+          creator_id: currentUser.id,
+          name: name,
+          description: description,
+          target: target,
+          start_date: startDate,
+          end_date: endDate,
+          category: category,
+          created_at: new Date().toISOString()
+        });
+      if (error) throw error;
+      showToast('Challenge created successfully!', 'success');
+      // Clear form
+      document.getElementById('chName').value = '';
+      document.getElementById('chDesc').value = '';
+      document.getElementById('chTarget').value = '';
+      document.getElementById('chStart').value = '';
+      document.getElementById('chEnd').value = '';
+      // Hide form
+      toggleCreateChallengeForm();
+    }
 
-    if (error) throw error;
-
-    showToast('Challenge created successfully!', 'success');
-    
-    // Clear form
-    document.getElementById('chName').value = '';
-    document.getElementById('chDesc').value = '';
-    document.getElementById('chTarget').value = '';
-    document.getElementById('chStart').value = '';
-    document.getElementById('chEnd').value = '';
-    
-    // Hide form
-    toggleCreateChallengeForm();
-    
     // Reload challenges
     loadChallenges();
     
   } catch (error) {
     console.error('Error creating challenge:', error);
-    showToast('Failed to create challenge', 'error');
+    showToast(currentChallengeEditId ? 'Failed to update challenge' : 'Failed to create challenge', 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Create';
@@ -1346,6 +1462,8 @@ async function createPost() {
 
   const title = document.getElementById('postTitle')?.value;
   const content = document.getElementById('postContent')?.value;
+  const fileInput = document.getElementById('postImage');
+  const imageFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
 
   if (!title || !content) {
     showToast('Please fill in all fields', 'warning');
@@ -1354,40 +1472,91 @@ async function createPost() {
 
   const btn = document.getElementById('btn-create-post');
   btn.disabled = true;
-  btn.textContent = 'Posting...';
+  btn.textContent = currentPostEditId ? 'Saving...' : 'Posting...';
 
   try {
     if (!supabase) {
       throw new Error('Database not available');
     }
 
-    const { error } = await supabase
-      .from('posts')
-      .insert({
+    // Optional image upload to Supabase Storage (bucket: posts)
+    let image_url = null;
+    if (imageFile) {
+      const ext = imageFile.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const path = `${currentUser.id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from('posts').upload(path, imageFile, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: imageFile.type || 'image/jpeg'
+      });
+      if (upErr) {
+        console.warn('Image upload failed:', upErr.message);
+      } else {
+        const { data: pub } = supabase.storage.from('posts').getPublicUrl(path);
+        image_url = pub?.publicUrl || null;
+      }
+    }
+
+    if (currentPostEditId) {
+      // Build patch
+      const patch = { title, content };
+      if (image_url) patch.image_url = image_url;
+      // Update existing post (owner only)
+      const { error } = await supabase
+        .from('posts')
+        .update(patch)
+        .eq('id', currentPostEditId)
+        .eq('user_id', currentUser.id);
+      if (error) throw error;
+      showToast('Post updated successfully!', 'success');
+      exitPostEditMode();
+      const form = document.getElementById('postFormWrap');
+      if (form) form.style.display = 'none';
+      const toggleBtn = document.getElementById('btn-toggle-post-form');
+      if (toggleBtn) toggleBtn.textContent = 'Create Post';
+    } else {
+      const payload = {
         user_id: currentUser.id,
         title: title,
         content: content,
         author: currentUser.user_metadata?.username || currentUser.email,
         created_at: new Date().toISOString()
-      });
+      };
+      if (image_url) payload.image_url = image_url; // include only if column exists and we have a URL
 
-    if (error) throw error;
+      // Insert post; if schema cache doesn't have image_url yet, retry without it
+      let { error } = await supabase
+        .from('posts')
+        .insert(payload);
 
-    showToast('Post created successfully!', 'success');
-    
-    // Clear form
-    document.getElementById('postTitle').value = '';
-    document.getElementById('postContent').value = '';
-    
-    // Hide form
-    toggleCreatePostForm();
+      if (error && payload.image_url && /image_url/.test(error.message || '')) {
+        console.warn('Retrying insert without image_url due to schema cache:', error.message);
+        const { image_url, ...retryPayload } = payload;
+        const retry = await supabase.from('posts').insert(retryPayload);
+        if (retry.error) throw retry.error;
+      } else if (error) {
+        throw error;
+      }
+
+      showToast('Post created successfully!', 'success');
+      
+      // Clear form
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postContent').value = '';
+      const postImage = document.getElementById('postImage');
+      if (postImage) postImage.value = '';
+      
+      // Hide form
+      toggleCreatePostForm();
+    }
     
     // Reload posts
     loadPosts();
     
   } catch (error) {
     console.error('Error creating post:', error);
-    showToast('Failed to create post', 'error');
+    const msg = error?.message || error?.details || error?.hint || 'Failed to create post';
+    showToast(msg, 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Post';
@@ -1450,7 +1619,17 @@ async function loadChallenges() {
       if (row.user_id === currentUser?.id) joinedSet.add(row.challenge_id);
     });
 
-    challengesList.innerHTML = challenges.map(challenge => {
+    // Apply type filter if present
+    const typeFilter = document.getElementById('typeFilter');
+    const selectedType = typeFilter ? typeFilter.value : 'all';
+    const filtered = challenges.filter(ch => {
+      if (selectedType === 'all') return true;
+      if (selectedType === 'event') return (ch.category === 'event');
+      // 'challenge' bucket: anything that is not event
+      return (ch.category !== 'event');
+    });
+
+    challengesList.innerHTML = filtered.map(challenge => {
       const startDate = new Date(challenge.start_date);
       const endDate = new Date(challenge.end_date);
       const now = new Date();
@@ -1494,7 +1673,7 @@ async function loadChallenges() {
             <div>
               <h4 style="margin: 0 0 0.5rem 0;">${challenge.name}</h4>
               <p class="muted" style="margin: 0; font-size: 14px;">${challenge.description}</p>
-              <small class="muted">Target: ${challenge.target} kg CO₂</small>
+              ${challenge.category === 'event' ? '' : `<small class="muted">Target: ${challenge.target} kg CO₂</small>`}
             </div>
             <span class="badge badge-${status === 'active' ? 'success' : status === 'completed' ? 'neutral' : 'warning'}">${status}</span>
           </div>
@@ -1553,17 +1732,60 @@ async function loadPosts() {
       return;
     }
 
-    postsList.innerHTML = data.map(post => `
-      <div class="card">
+    // Build like counts and liked set for current user
+    const posts = data || [];
+    const ids = posts.map(p => p.id);
+    let countMap = {};
+    let likedSet = new Set();
+    if (ids.length) {
+      try {
+        const { data: likesRows } = await supabase
+          .from('post_likes')
+          .select('post_id')
+          .in('post_id', ids);
+        (likesRows || []).forEach(r => {
+          countMap[r.post_id] = (countMap[r.post_id] || 0) + 1;
+        });
+        if (currentUser) {
+          const { data: myLikes } = await supabase
+            .from('post_likes')
+            .select('post_id')
+            .in('post_id', ids)
+            .eq('user_id', currentUser.id);
+          (myLikes || []).forEach(r => likedSet.add(r.post_id));
+        }
+      } catch (e) {
+        console.warn('Could not load like counts:', e?.message || e);
+      }
+    }
+
+    postsList.innerHTML = posts.map(post => {
+      const count = countMap[post.id] || 0;
+      const liked = likedSet.has(post.id);
+      const likeBtnClass = liked ? 'btn btn-sm' : 'btn btn-outline btn-sm';
+      const likeLabel = `👍 ${liked ? 'Unlike' : 'Like'} (${count})`;
+      return `
+      <div class="card" data-post-id="${post.id}">
         <h4 style="margin: 0 0 0.5rem 0;">${post.title}</h4>
+        ${post.image_url ? `<div style=\"margin: 0 0 0.75rem 0;\"><img src=\"${post.image_url}\" alt=\"post image\" style=\"max-width:100%;border-radius:8px;\" /></div>` : ''}
         <p style="margin: 0 0 1rem 0;">${post.content}</p>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="muted">by ${post.author || 'Anonymous'}</span>
-          <span class="muted">${formatTimeAgo(post.created_at)}</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="like-btn-${post.id}" class="${likeBtnClass}" onclick="toggleLike(${post.id})">${likeLabel}</button>
+            <button class="btn btn-outline btn-sm" onclick="showComments(${post.id})">💬 Comment</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="muted">by ${post.author || 'Anonymous'}</span>
+            <span class="muted">${formatTimeAgo(post.created_at)}</span>
+            ${currentUser && post.user_id === currentUser.id ? `
+              <button class="btn btn-outline btn-sm" onclick="editPost(${post.id})">Edit</button>
+              <button class="btn btn-outline btn-sm" onclick="deletePost(${post.id})">Delete</button>
+            ` : ''}
+          </div>
         </div>
-      </div>
-    `).join('');
-    
+        <div id="comments-${post.id}" class="stack" style="margin-top:8px; display:none;"></div>
+      </div>`;
+    }).join('');
   } catch (error) {
     console.error('Error loading posts:', error);
     postsList.innerHTML = `
@@ -1735,6 +1957,189 @@ async function showParticipants(challengeId) {
         document.body.appendChild(modal);
       }
     } catch {}
+  }
+}
+
+// Post interactions
+async function toggleLike(postId) {
+  if (!currentUser) return showToast('Login required', 'warning');
+  if (!supabase) return showToast('Database not available', 'error');
+
+  const btn = document.getElementById(`like-btn-${postId}`);
+  let liked = false;
+  let count = 0;
+
+  if (btn) {
+    // Determine current UI state
+    liked = !btn.classList.contains('btn-outline');
+    const match = btn.textContent.match(/\((\d+)\)/);
+    count = match ? parseInt(match[1], 10) : 0;
+    btn.disabled = true;
+  }
+
+  try {
+    if (!liked) {
+      const { error } = await supabase.from('post_likes').insert({ post_id: postId, user_id: currentUser.id });
+      if (error) {
+        if (error.code === '23505') {
+          // Already liked; treat as unlike
+          const del = await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);
+          if (del.error) throw del.error;
+          liked = false;
+          count = Math.max(0, count - 1);
+          showToast('Unliked', 'info');
+        } else {
+          throw error;
+        }
+      } else {
+        liked = true;
+        count = count + 1;
+        showToast('Liked', 'success');
+      }
+    } else {
+      const { error } = await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);
+      if (error) throw error;
+      liked = false;
+      count = Math.max(0, count - 1);
+      showToast('Unliked', 'info');
+    }
+
+    // Update UI immediately
+    if (btn) {
+      btn.className = liked ? 'btn btn-sm' : 'btn btn-outline btn-sm';
+      btn.textContent = `👍 ${liked ? 'Unlike' : 'Like'} (${count})`;
+    }
+
+    // Fetch authoritative count to avoid drift
+    try {
+      const { count: freshCount } = await supabase
+        .from('post_likes')
+        .select('*', { count: 'exact', head: true })
+        .eq('post_id', postId);
+      if (btn && typeof freshCount === 'number') {
+        btn.textContent = `👍 ${liked ? 'Unlike' : 'Like'} (${freshCount})`;
+      }
+    } catch (e) {
+      // Non-fatal
+      console.warn('Count refresh failed:', e?.message || e);
+    }
+  } catch (e) {
+    console.error('Toggle like failed:', e);
+    showToast('Failed to toggle like', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function showComments(postId) {
+  const container = document.getElementById(`comments-${postId}`);
+  if (!container) return;
+  const isHidden = container.style.display === 'none' || container.style.display === '';
+  if (isHidden) {
+    container.style.display = 'block';
+    await loadComments(postId);
+  } else {
+    container.style.display = 'none';
+  }
+}
+
+async function loadComments(postId) {
+  const container = document.getElementById(`comments-${postId}`);
+  if (!container) return;
+  if (!supabase) {
+    container.innerHTML = '<p class="muted">Database not available</p>';
+    return;
+  }
+  container.innerHTML = '<div style="padding:8px;">⏳ Loading comments...</div>';
+  try {
+    const { data, error } = await supabase
+      .from('post_comments')
+      .select('*')
+      .eq('post_id', postId)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    const list = (data || []).map(c => `
+      <div class="card" style="padding:8px 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="muted" style="font-size:12px;">by ${c.user_id === currentUser?.id ? 'You' : (c.user_id || '').slice(0,8) + '...'} • ${formatTimeAgo(c.created_at)}</div>
+          ${currentUser && c.user_id === currentUser.id ? `<button class="btn btn-outline btn-sm" onclick="deleteComment(${c.id}, ${postId})">Delete</button>` : ''}
+        </div>
+        <div>${c.content}</div>
+      </div>
+    `).join('');
+    container.innerHTML = `
+      <div class="stack">${list || '<p class="muted">No comments yet</p>'}</div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="text" id="comment-input-${postId}" placeholder="Write a comment..." style="flex:1;" />
+        <button class="btn btn-sm" onclick="addComment(${postId})">Send</button>
+      </div>
+    `;
+  } catch (e) {
+    console.error('Load comments failed:', e);
+    container.innerHTML = '<p class="muted">Failed to load comments</p>';
+  }
+}
+
+async function addComment(postId) {
+  if (!currentUser) return showToast('Login required', 'warning');
+  if (!supabase) return showToast('Database not available', 'error');
+  const input = document.getElementById(`comment-input-${postId}`);
+  const content = input?.value?.trim();
+  if (!content) return;
+  try {
+    const { error } = await supabase.from('post_comments').insert({ post_id: postId, user_id: currentUser.id, content });
+    if (error) throw error;
+    input.value = '';
+    await loadComments(postId);
+  } catch (e) {
+    console.error('Add comment failed:', e);
+    showToast('Failed to add comment', 'error');
+  }
+}
+
+async function deleteComment(commentId, postId) {
+  if (!currentUser) return showToast('Login required', 'warning');
+  if (!supabase) return showToast('Database not available', 'error');
+  try {
+    const { error } = await supabase.from('post_comments').delete().eq('id', commentId).eq('user_id', currentUser.id);
+    if (error) throw error;
+    await loadComments(postId);
+  } catch (e) {
+    console.error('Delete comment failed:', e);
+    showToast('Failed to delete comment', 'error');
+  }
+}
+
+async function deletePost(postId) {
+  if (!currentUser) return showToast('Login required', 'warning');
+  if (!supabase) return showToast('Database not available', 'error');
+  try {
+    const { error } = await supabase.from('posts').delete().eq('id', postId).eq('user_id', currentUser.id);
+    if (error) throw error;
+    showToast('Post deleted', 'success');
+    await loadPosts();
+  } catch (e) {
+    console.error('Delete post failed:', e);
+    showToast('Failed to delete (owner only)', 'error');
+  }
+}
+
+async function editPost(postId) {
+  if (!currentUser) return showToast('Login required', 'warning');
+  const newTitle = prompt('New title (leave blank to keep)') || undefined;
+  const newContent = prompt('New content (leave blank to keep)') || undefined;
+  const patch = {};
+  if (newTitle) patch.title = newTitle;
+  if (newContent) patch.content = newContent;
+  if (Object.keys(patch).length === 0) return;
+  try {
+    const { error } = await supabase.from('posts').update(patch).eq('id', postId).eq('user_id', currentUser.id);
+    if (error) throw error;
+    showToast('Post updated', 'success');
+    await loadPosts();
+  } catch (e) {
+    console.error('Edit post failed:', e);
+    showToast('Failed to update (owner only)', 'error');
   }
 }
 
