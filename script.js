@@ -9,6 +9,8 @@ const OWM_API_KEY = '4b2edd3ae5c0783f6c088ee79fdedabf';
 let supabase;
 let currentUser = null;
 let currentTheme = 'light';
+let allChallenges = []; // Global storage for challenges data
+let allPosts = []; // Global storage for posts data
 
 // Initialize the application
 document.addEventListener('DOMContentLoaded', async () => {
@@ -1586,6 +1588,9 @@ async function loadChallenges() {
       .select('*')
       .order('created_at', { ascending: false });
     if (chErr) throw chErr;
+    
+    // Store challenges globally for edit functionality
+    allChallenges = challenges || [];
 
     // Fetch all participants to compute counts and current user's membership
     let participants = [];
@@ -1644,7 +1649,7 @@ async function loadChallenges() {
       const actionButtons = isOwner
         ? `
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="editChallenge(${challenge.id})">Edit</button>
+            <button class="btn btn-outline btn-sm" onclick="editChallengeInForm(${challenge.id})">Edit</button>
             <button class="btn btn-outline btn-sm" onclick="deleteChallenge(${challenge.id})">Delete</button>
             <button class="btn btn-outline btn-sm" onclick="showParticipants(${challenge.id})">View Participants</button>
             <span class="badge">${count} joined</span>
@@ -1722,6 +1727,8 @@ async function loadPosts() {
 
     if (error) throw error;
 
+    allPosts = data || [];
+
     if (!data || data.length === 0) {
       postsList.innerHTML = `
         <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
@@ -1778,7 +1785,7 @@ async function loadPosts() {
             <span class="muted">by ${post.author || 'Anonymous'}</span>
             <span class="muted">${formatTimeAgo(post.created_at)}</span>
             ${currentUser && post.user_id === currentUser.id ? `
-              <button class="btn btn-outline btn-sm" onclick="editPost(${post.id})">Edit</button>
+              <button class="btn btn-outline btn-sm" onclick="editPostInForm(${post.id})">Edit</button>
               <button class="btn btn-outline btn-sm" onclick="deletePost(${post.id})">Delete</button>
             ` : ''}
           </div>
@@ -1865,32 +1872,24 @@ async function deleteChallenge(challengeId) {
   }
 }
 
-async function editChallenge(challengeId) {
+async function editChallengeInForm(challengeId) {
   if (!currentUser) return showToast('Login required', 'warning');
-  const name = prompt('New name (leave blank to keep)') || undefined;
-  const desc = prompt('New description (leave blank to keep)') || undefined;
-  const targetStr = prompt('New target kg (leave blank to keep)') || undefined;
-  const patch = {};
-  if (name) patch.name = name;
-  if (desc) patch.description = desc;
-  if (targetStr) {
-    const t = parseFloat(targetStr);
-    if (!isNaN(t)) patch.target = t;
+  
+  // Find the challenge data from the current challenges list
+  const challenge = allChallenges.find(ch => ch.id === challengeId);
+  if (!challenge) {
+    showToast('Challenge not found', 'error');
+    return;
   }
-  if (Object.keys(patch).length === 0) return;
-  try {
-    const { error } = await supabase
-      .from('challenges')
-      .update(patch)
-      .eq('id', challengeId)
-      .eq('creator_id', currentUser.id);
-    if (error) throw error;
-    showToast('Challenge updated', 'success');
-    loadChallenges();
-  } catch (e) {
-    console.error('Update failed:', e);
-    showToast('Failed to update (owner only)', 'error');
+  
+  // Check if user is the owner
+  if (challenge.creator_id !== currentUser.id) {
+    showToast('Only the creator can edit this challenge', 'error');
+    return;
   }
+  
+  // Enter edit mode using the existing form
+  enterChallengeEditMode(challenge);
 }
 
 async function showParticipants(challengeId) {
@@ -2124,23 +2123,24 @@ async function deletePost(postId) {
   }
 }
 
-async function editPost(postId) {
+async function editPostInForm(postId) {
   if (!currentUser) return showToast('Login required', 'warning');
-  const newTitle = prompt('New title (leave blank to keep)') || undefined;
-  const newContent = prompt('New content (leave blank to keep)') || undefined;
-  const patch = {};
-  if (newTitle) patch.title = newTitle;
-  if (newContent) patch.content = newContent;
-  if (Object.keys(patch).length === 0) return;
-  try {
-    const { error } = await supabase.from('posts').update(patch).eq('id', postId).eq('user_id', currentUser.id);
-    if (error) throw error;
-    showToast('Post updated', 'success');
-    await loadPosts();
-  } catch (e) {
-    console.error('Edit post failed:', e);
-    showToast('Failed to update (owner only)', 'error');
+
+  // Find the post data from the current posts list
+  const post = (allPosts || []).find(p => p.id === postId);
+  if (!post) {
+    showToast('Post not found', 'error');
+    return;
   }
+  
+  // Check if user is the owner
+  if (post.user_id !== currentUser.id) {
+    showToast('Only the author can edit this post', 'error');
+    return;
+  }
+
+  // Enter edit mode using the existing form
+  enterPostEditMode(post);
 }
 
 // Reports Page
