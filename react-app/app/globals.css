@@ -1,0 +1,7 @@
+/* Global styles imported into Next.js root layout. We reuse original style.css to keep look identical. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+/* Base resets for Next app wrapper */
+html, body, :root { height: 100%; }
+
+/* Paste of the original CSS will be brought in via public/style.css to match exactly. */

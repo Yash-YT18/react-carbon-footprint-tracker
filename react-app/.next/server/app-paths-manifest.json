@@ -1,0 +1,9 @@
+{
+  "/page": "app/page.js",
+  "/reports/page": "app/reports/page.js",
+  "/community/page": "app/community/page.js",
+  "/calculate/page": "app/calculate/page.js",
+  "/air/page": "app/air/page.js",
+  "/account/page": "app/account/page.js",
+  "/leaderboards/page": "app/leaderboards/page.js"
+}
